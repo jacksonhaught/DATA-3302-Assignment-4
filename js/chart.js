@@ -185,7 +185,7 @@ export function renderScatterplot(container, ads, options = {}) {
     x: margin.left,
     y: 48,
     width: chartWidth - margin.left - margin.right,
-    text: `Only ads with at least ${d3.format(",")(minViewCount)} observed views are shown; ${selectionMessage}. Scroll or pinch to zoom. Drag to pan.`,
+    text: `Scroll or pinch to zoom. Drag to pan. Click to display video link.`,
     fontSize: 13,
     lineHeight: 18,
     fill: "#4B5563"
