@@ -138,10 +138,7 @@ export function renderScatterplot(container, ads, options = {}) {
   svg
     .append("desc")
     .attr("id", "scatterplot-description")
-    .text(
-      hasActiveFilters
-        ? "Scroll or pinch to zoom, and drag to pan. Ads matching every active filter are blue, while all other advertisements are faded."
-        : "Scroll or pinch to zoom, and drag to pan. Each blue dot represents one advertisement with at least 500 observed YouTube views."
+    .text("Scroll or pinch to zoom. Drag to pan. Click to display video link."
     );
 
   const clipId = "scatterplot-clip";
