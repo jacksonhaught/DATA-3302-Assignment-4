@@ -12,21 +12,26 @@
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
+    <!-- Page -->
     <main class="page">
+      <!-- Header -->
       <header class="page-header">
         <h1>Which Types of Super Bowl Advertisements Have the Greatest Success?</h1>
         <p class="intro">
-          Each dot represents one Super Bowl advertisement from 2000-2020. Note: views are shown on a log scale and horizontal jitter is added for visibility. 
+          Each dot represents one Super Bowl advertisement from 2000-2020.
+          Note: views are shown on a log scale and horizontal jitter is added
+          for visibility.
         </p>
       </header>
 
+      <!-- Chart -->
       <section class="chart-card" aria-label="YouTube advertisement scatterplot">
         <div class="chart-scroll">
           <div id="chart" aria-busy="true"></div>
         </div>
-        <p id="chart-status" class="visually-hidden" role="status"></p>
       </section>
 
+      <!-- Controls -->
       <section class="controls" aria-label="Visualization controls">
         <div class="filter-control" id="company-filter">
           <p class="control-label" id="company-filter-title">

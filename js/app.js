@@ -1,8 +1,8 @@
 import { loadAds } from "./data.js";
 import { renderScatterplot } from "./chart.js";
 
+// Cache page elements
 const chartContainer = document.querySelector("#chart");
-const chartStatus = document.querySelector("#chart-status");
 const companyFilter = document.querySelector("#company-filter");
 const companyFilterButton = document.querySelector("#company-filter-button");
 const companyFilterLabel = document.querySelector("#company-filter-label");
@@ -19,6 +19,7 @@ const copyLinkButton = document.querySelector("#copy-link-button");
 const openLinkButton = document.querySelector("#open-link-button");
 const videoLinkStatus = document.querySelector("#video-link-status");
 
+// Define category options
 const categoryDefinitions = [
   { value: "funny", label: "Funny" },
   { value: "show_product_quickly", label: "Show product quickly" },
@@ -29,38 +30,25 @@ const categoryDefinitions = [
   { value: "use_sex", label: "Use sex" }
 ];
 
-// Keep application data and controls in one state object.
-// Future input controls can update state and call render().
+// Store app state
 const state = {
   ads: [],
-  minViewCount: 500,
   selectedCompanies: new Set(),
   selectedCategories: new Set()
 };
 
+// Render chart
 function render() {
   if (!state.ads.length) return;
 
-  const { visibleCount, totalCount, highlightedCount } = renderScatterplot(
-    chartContainer,
-    state.ads,
-    {
-      minViewCount: state.minViewCount,
-      selectedCompanies: state.selectedCompanies,
-      selectedCategories: state.selectedCategories,
-      onDotClick: displayVideoLink
-    }
-  );
-
-  const hasActiveFilters =
-    state.selectedCompanies.size > 0 || state.selectedCategories.size > 0;
-
-  chartStatus.textContent =
-    hasActiveFilters
-      ? `${highlightedCount} of ${visibleCount} displayed advertisements match the selected filters.`
-      : `${visibleCount} of ${totalCount} advertisements are displayed.`;
+  renderScatterplot(chartContainer, state.ads, {
+    selectedCompanies: state.selectedCompanies,
+    selectedCategories: state.selectedCategories,
+    onDotClick: displayVideoLink
+  });
 }
 
+// Display video link
 function displayVideoLink(ad) {
   const videoUrl = String(ad.youtubeUrl ?? "").trim();
   const videoTitle = String(ad.title ?? "").trim() || ad.brand;
@@ -71,12 +59,12 @@ function displayVideoLink(ad) {
   copyLinkButton.disabled = !hasVideoUrl;
   openLinkButton.disabled = !hasVideoUrl;
   copyLinkButton.textContent = "Copy link";
-
   videoLinkStatus.textContent = hasVideoUrl
     ? `Video link selected for ${ad.brand}.`
     : `${ad.brand} does not have a video link.`;
 }
 
+// Copy video link
 let copyButtonTimeout;
 
 async function copyVideoLink() {
@@ -96,7 +84,6 @@ async function copyVideoLink() {
   if (copied) {
     copyLinkButton.textContent = "Copied";
     videoLinkStatus.textContent = "Video link copied to the clipboard.";
-
     window.clearTimeout(copyButtonTimeout);
     copyButtonTimeout = window.setTimeout(() => {
       copyLinkButton.textContent = "Copy link";
@@ -106,6 +93,7 @@ async function copyVideoLink() {
   }
 }
 
+// Open video link
 function openVideoLink() {
   const videoUrl = videoLinkDisplay.value;
   if (!videoUrl) return;
@@ -113,6 +101,7 @@ function openVideoLink() {
   window.open(videoUrl, "_blank", "noopener,noreferrer");
 }
 
+// Update filter label
 function updateFilterLabel(label, selectedValues, singular, plural) {
   const selectedCount = selectedValues.size;
 
@@ -122,6 +111,7 @@ function updateFilterLabel(label, selectedValues, singular, plural) {
       : `${selectedCount} ${selectedCount === 1 ? singular : plural} selected`;
 }
 
+// Update filter selection
 function updateSelectedValues(selectedValues, value, isSelected) {
   if (isSelected) {
     selectedValues.add(value);
@@ -130,6 +120,7 @@ function updateSelectedValues(selectedValues, value, isSelected) {
   }
 }
 
+// Build checkbox options
 function buildCheckboxOptions(container, options, selectedValues, onChange) {
   const checkboxes = document.createDocumentFragment();
 
@@ -141,14 +132,12 @@ function buildCheckboxOptions(container, options, selectedValues, onChange) {
     checkbox.type = "checkbox";
     checkbox.value = value;
     checkbox.checked = selectedValues.has(value);
-
     checkbox.addEventListener("change", () => {
       onChange(value, checkbox.checked);
     });
 
     const optionLabel = document.createElement("span");
     optionLabel.textContent = label;
-
     option.append(checkbox, optionLabel);
     checkboxes.append(option);
   });
@@ -156,75 +145,69 @@ function buildCheckboxOptions(container, options, selectedValues, onChange) {
   container.replaceChildren(checkboxes);
 }
 
-function buildCompanyOptions() {
+// Build filter options
+function buildFilterOptions({
+  button,
+  label,
+  container,
+  options,
+  selectedValues,
+  singular,
+  plural
+}) {
+  buildCheckboxOptions(container, options, selectedValues, (value, isSelected) => {
+    updateSelectedValues(selectedValues, value, isSelected);
+    updateFilterLabel(label, selectedValues, singular, plural);
+    render();
+  });
+
+  button.disabled = false;
+  updateFilterLabel(label, selectedValues, singular, plural);
+}
+
+// Build filter controls
+function buildFilterControls() {
   const companies = Array.from(
     new Set(state.ads.map(({ brand }) => brand))
   )
     .sort((a, b) => a.localeCompare(b))
     .map((company) => ({ value: company, label: company }));
 
-  buildCheckboxOptions(
-    companyOptions,
-    companies,
-    state.selectedCompanies,
-    (company, isSelected) => {
-      updateSelectedValues(state.selectedCompanies, company, isSelected);
-      updateFilterLabel(
-        companyFilterLabel,
-        state.selectedCompanies,
-        "company",
-        "companies"
-      );
-      render();
-    }
-  );
+  buildFilterOptions({
+    button: companyFilterButton,
+    label: companyFilterLabel,
+    container: companyOptions,
+    options: companies,
+    selectedValues: state.selectedCompanies,
+    singular: "company",
+    plural: "companies"
+  });
 
-  companyFilterButton.disabled = false;
-  updateFilterLabel(
-    companyFilterLabel,
-    state.selectedCompanies,
-    "company",
-    "companies"
-  );
+  buildFilterOptions({
+    button: categoryFilterButton,
+    label: categoryFilterLabel,
+    container: categoryOptions,
+    options: categoryDefinitions,
+    selectedValues: state.selectedCategories,
+    singular: "category",
+    plural: "categories"
+  });
 }
 
-function buildCategoryOptions() {
-  buildCheckboxOptions(
-    categoryOptions,
-    categoryDefinitions,
-    state.selectedCategories,
-    (category, isSelected) => {
-      updateSelectedValues(state.selectedCategories, category, isSelected);
-      updateFilterLabel(
-        categoryFilterLabel,
-        state.selectedCategories,
-        "category",
-        "categories"
-      );
-      render();
-    }
-  );
-
-  categoryFilterButton.disabled = false;
-  updateFilterLabel(
-    categoryFilterLabel,
-    state.selectedCategories,
-    "category",
-    "categories"
-  );
-}
-
+// Set dropdown state
 function setDropdownOpen(button, menu, isOpen) {
   button.setAttribute("aria-expanded", String(isOpen));
   menu.hidden = !isOpen;
 }
 
+// Toggle dropdown state
 function toggleDropdown(button, menu, otherButton, otherMenu) {
   const isOpen = button.getAttribute("aria-expanded") === "true";
   setDropdownOpen(otherButton, otherMenu, false);
   setDropdownOpen(button, menu, !isOpen);
 }
 
+// Register dropdown events
 companyFilterButton.addEventListener("click", () => {
   toggleDropdown(
     companyFilterButton,
@@ -243,6 +226,7 @@ categoryFilterButton.addEventListener("click", () => {
   );
 });
 
+// Close dropdowns on external clicks
 document.addEventListener("click", (event) => {
   if (!companyFilter.contains(event.target)) {
     setDropdownOpen(companyFilterButton, companyFilterMenu, false);
@@ -253,6 +237,7 @@ document.addEventListener("click", (event) => {
   }
 });
 
+// Close dropdowns on Escape
 document.addEventListener("keydown", (event) => {
   const companyMenuOpen = !companyFilterMenu.hidden;
   const categoryMenuOpen = !categoryFilterMenu.hidden;
@@ -264,26 +249,25 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+// Register video link actions
 copyLinkButton.addEventListener("click", copyVideoLink);
 openLinkButton.addEventListener("click", openVideoLink);
 
+// Render load error
 function showError(error) {
   const detail = error instanceof Error ? error.message : "Unknown error";
-  chartContainer.replaceChildren();
-
   const message = document.createElement("p");
   message.className = "chart-error";
   message.textContent = `The visualization could not load: ${detail}`;
-  chartContainer.append(message);
+  chartContainer.replaceChildren(message);
 }
 
+// Initialize page
 async function initialize() {
   try {
-    // Load the CSV from the project root relative to this JavaScript file.
     const dataUrl = new URL("../youtube.csv", import.meta.url);
     state.ads = await loadAds(dataUrl);
-    buildCompanyOptions();
-    buildCategoryOptions();
+    buildFilterControls();
     render();
   } catch (error) {
     showError(error);
@@ -292,12 +276,20 @@ async function initialize() {
   }
 }
 
+// Handle window resize
 let resizeFrame;
 
-// Redraw the chart when the browser window changes size.
 window.addEventListener("resize", () => {
   window.cancelAnimationFrame(resizeFrame);
   resizeFrame = window.requestAnimationFrame(render);
 });
 
 initialize();
+
+
+
+
+
+
+
+
