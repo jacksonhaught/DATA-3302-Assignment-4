@@ -105,7 +105,7 @@ export function renderScatterplot(container, ads, options = {}) {
   const jitterOffsets = new Map(
     scatterData.map((ad) => [
       ad,
-      (random() - 0.5) * yearSpacing * 0.65
+      (random() - 0.5) * yearSpacing * 0.3
     ])
   );
   const majorLogTicks = d3.range(10).map((power) => 10 ** power);
