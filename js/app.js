@@ -17,7 +17,6 @@ const videoLinkLabel = document.querySelector("#video-link-label");
 const videoLinkDisplay = document.querySelector("#video-link-display");
 const copyLinkButton = document.querySelector("#copy-link-button");
 const openLinkButton = document.querySelector("#open-link-button");
-const videoLinkStatus = document.querySelector("#video-link-status");
 
 // Define category options
 const categoryDefinitions = [
@@ -59,9 +58,6 @@ function displayVideoLink(ad) {
   copyLinkButton.disabled = !hasVideoUrl;
   openLinkButton.disabled = !hasVideoUrl;
   copyLinkButton.textContent = "Copy link";
-  videoLinkStatus.textContent = hasVideoUrl
-    ? `Video link selected for ${ad.brand}.`
-    : `${ad.brand} does not have a video link.`;
 }
 
 // Copy video link
@@ -71,26 +67,12 @@ async function copyVideoLink() {
   const videoUrl = videoLinkDisplay.value;
   if (!videoUrl) return;
 
-  let copied = false;
-
-  try {
-    await navigator.clipboard.writeText(videoUrl);
-    copied = true;
-  } catch {
-    videoLinkDisplay.select();
-    copied = document.execCommand("copy");
-  }
-
-  if (copied) {
-    copyLinkButton.textContent = "Copied";
-    videoLinkStatus.textContent = "Video link copied to the clipboard.";
-    window.clearTimeout(copyButtonTimeout);
-    copyButtonTimeout = window.setTimeout(() => {
-      copyLinkButton.textContent = "Copy link";
-    }, 1500);
-  } else {
-    videoLinkStatus.textContent = "The video link could not be copied.";
-  }
+  await navigator.clipboard.writeText(videoUrl);
+  copyLinkButton.textContent = "Copied";
+  window.clearTimeout(copyButtonTimeout);
+  copyButtonTimeout = window.setTimeout(() => {
+    copyLinkButton.textContent = "Copy link";
+  }, 1500);
 }
 
 // Open video link
@@ -109,15 +91,6 @@ function updateFilterLabel(label, selectedValues, singular, plural) {
     selectedCount === 0
       ? `Select ${plural}`
       : `${selectedCount} ${selectedCount === 1 ? singular : plural} selected`;
-}
-
-// Update filter selection
-function updateSelectedValues(selectedValues, value, isSelected) {
-  if (isSelected) {
-    selectedValues.add(value);
-  } else {
-    selectedValues.delete(value);
-  }
 }
 
 // Build checkbox options
@@ -156,7 +129,12 @@ function buildFilterOptions({
   plural
 }) {
   buildCheckboxOptions(container, options, selectedValues, (value, isSelected) => {
-    updateSelectedValues(selectedValues, value, isSelected);
+    if (isSelected) {
+      selectedValues.add(value);
+    } else {
+      selectedValues.delete(value);
+    }
+
     updateFilterLabel(label, selectedValues, singular, plural);
     render();
   });
@@ -196,15 +174,14 @@ function buildFilterControls() {
 
 // Set dropdown state
 function setDropdownOpen(button, menu, isOpen) {
-  button.setAttribute("aria-expanded", String(isOpen));
+  button.classList.toggle("is-open", isOpen);
   menu.hidden = !isOpen;
 }
 
 // Toggle dropdown state
 function toggleDropdown(button, menu, otherButton, otherMenu) {
-  const isOpen = button.getAttribute("aria-expanded") === "true";
   setDropdownOpen(otherButton, otherMenu, false);
-  setDropdownOpen(button, menu, !isOpen);
+  setDropdownOpen(button, menu, menu.hidden);
 }
 
 // Register dropdown events
@@ -239,10 +216,12 @@ document.addEventListener("click", (event) => {
 
 // Close dropdowns on Escape
 document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+
   const companyMenuOpen = !companyFilterMenu.hidden;
   const categoryMenuOpen = !categoryFilterMenu.hidden;
 
-  if (event.key === "Escape" && (companyMenuOpen || categoryMenuOpen)) {
+  if (companyMenuOpen || categoryMenuOpen) {
     setDropdownOpen(companyFilterButton, companyFilterMenu, false);
     setDropdownOpen(categoryFilterButton, categoryFilterMenu, false);
     (companyMenuOpen ? companyFilterButton : categoryFilterButton).focus();
@@ -253,27 +232,12 @@ document.addEventListener("keydown", (event) => {
 copyLinkButton.addEventListener("click", copyVideoLink);
 openLinkButton.addEventListener("click", openVideoLink);
 
-// Render load error
-function showError(error) {
-  const detail = error instanceof Error ? error.message : "Unknown error";
-  const message = document.createElement("p");
-  message.className = "chart-error";
-  message.textContent = `The visualization could not load: ${detail}`;
-  chartContainer.replaceChildren(message);
-}
-
 // Initialize page
 async function initialize() {
-  try {
-    const dataUrl = new URL("../youtube.csv", import.meta.url);
-    state.ads = await loadAds(dataUrl);
-    buildFilterControls();
-    render();
-  } catch (error) {
-    showError(error);
-  } finally {
-    chartContainer.setAttribute("aria-busy", "false");
-  }
+  const dataUrl = new URL("../youtube.csv", import.meta.url);
+  state.ads = await loadAds(dataUrl);
+  buildFilterControls();
+  render();
 }
 
 // Handle window resize
@@ -285,7 +249,6 @@ window.addEventListener("resize", () => {
 });
 
 initialize();
-
 
 
 

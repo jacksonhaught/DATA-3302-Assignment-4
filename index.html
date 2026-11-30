@@ -3,10 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="A scatterplot of observed YouTube views for Super Bowl advertisements."
-    />
     <title>YouTube Ad Views by Super Bowl Year</title>
     <link rel="stylesheet" href="./styles.css" />
     <script type="module" src="./js/app.js"></script>
@@ -18,21 +14,21 @@
       <header class="page-header">
         <h1>Which Types of Super Bowl Advertisements Have the Greatest Success?</h1>
         <p class="intro">
-          Each dot represents one Super Bowl advertisement from the top 10 brands in overall ad presence from 2000-2020.
-          Note: views are shown on a log scale and horizontal jitter is added
-          for visibility.
+          Each dot represents one Super Bowl advertisement from the top 10
+          brands in overall ad presence from 2000-2020. Note: views are shown
+          on a log scale and horizontal jitter is added for visibility.
         </p>
       </header>
 
       <!-- Chart -->
-      <section class="chart-card" aria-label="YouTube advertisement scatterplot">
+      <section class="chart-card">
         <div class="chart-scroll">
-          <div id="chart" aria-busy="true"></div>
+          <div id="chart"></div>
         </div>
       </section>
 
       <!-- Controls -->
-      <section class="controls" aria-label="Visualization controls">
+      <section class="controls">
         <div class="filter-control" id="company-filter">
           <p class="control-label" id="company-filter-title">
             Highlight companies
@@ -41,13 +37,10 @@
             id="company-filter-button"
             class="filter-button"
             type="button"
-            aria-controls="company-filter-menu"
-            aria-expanded="false"
-            aria-labelledby="company-filter-title company-filter-label"
             disabled
           >
             <span id="company-filter-label">Select companies</span>
-            <span class="filter-chevron" aria-hidden="true">⌄</span>
+            <span class="filter-chevron">⌄</span>
           </button>
 
           <div id="company-filter-menu" class="filter-menu" hidden>
@@ -55,12 +48,7 @@
               Choose one or more companies to highlight their ads. Clear all
               boxes to show every company.
             </p>
-            <div
-              id="company-options"
-              class="filter-options"
-              role="group"
-              aria-labelledby="company-filter-title"
-            ></div>
+            <div id="company-options" class="filter-options"></div>
           </div>
         </div>
 
@@ -72,13 +60,10 @@
             id="category-filter-button"
             class="filter-button"
             type="button"
-            aria-controls="category-filter-menu"
-            aria-expanded="false"
-            aria-labelledby="category-filter-title category-filter-label"
             disabled
           >
             <span id="category-filter-label">Select categories</span>
-            <span class="filter-chevron" aria-hidden="true">⌄</span>
+            <span class="filter-chevron">⌄</span>
           </button>
 
           <div id="category-filter-menu" class="filter-menu" hidden>
@@ -86,12 +71,7 @@
               Choose one or more categories to highlight matching ads. Clear
               all boxes to show every category.
             </p>
-            <div
-              id="category-options"
-              class="filter-options"
-              role="group"
-              aria-labelledby="category-filter-title"
-            ></div>
+            <div id="category-options" class="filter-options"></div>
           </div>
         </div>
 
@@ -128,9 +108,16 @@
               Open link
             </button>
           </div>
-          <p id="video-link-status" class="visually-hidden" role="status"></p>
         </div>
       </section>
     </main>
   </body>
 </html>
+
+
+
+
+
+
+
+

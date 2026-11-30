@@ -104,7 +104,7 @@ h1 {
   transition: transform 150ms ease;
 }
 
-.filter-button[aria-expanded="true"] .filter-chevron {
+.filter-button.is-open .filter-chevron {
   transform: rotate(180deg);
 }
 
@@ -231,10 +231,6 @@ h1 {
   overflow-x: auto;
 }
 
-#chart {
-  min-height: 600px;
-}
-
 #chart svg {
   display: block;
 }
@@ -250,27 +246,6 @@ h1 {
 .y-axis path,
 .y-axis line {
   stroke: #9ca3af;
-}
-
-.chart-error {
-  padding: 24px;
-  color: #991b1b;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  border-radius: 8px;
-}
-
-/* Screen reader status */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 /* Mobile layout */
@@ -300,5 +275,19 @@ h1 {
     padding: 12px;
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

@@ -1,19 +1,22 @@
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 
-// Chart defaults
-const defaultOptions = {
-  chartHeight: 600,
-  minViewCount: 500,
-  yDomain: [1, 1_000_000_000],
-  margin: {
-    top: 80,
-    right: 35,
-    bottom: 70,
-    left: 85
-  }
+// Chart settings
+const chartHeight = 600;
+const minViewCount = 500;
+const yDomain = [1, 1_000_000_000];
+const margin = {
+  top: 80,
+  right: 35,
+  bottom: 70,
+  left: 85
 };
-
-// Chart instructions
+const jitterStrength = 0.3;
+const dotRadius = 4;
+const majorLogTicks = d3.range(10).map((power) => 10 ** power);
+const majorLogTickSet = new Set(majorLogTicks);
+const formatViewCount = d3.format(",.0f");
+const formatAxisTick = d3.format(",");
+const formatYear = d3.format("d");
 const chartInstructions =
   "Scroll or pinch to zoom. Drag to pan. Click to display video link.";
 
@@ -52,23 +55,13 @@ function appendWrappedText(
 }
 
 // Render scatterplot
-export function renderScatterplot(container, ads, options = {}) {
-  const settings = {
-    ...defaultOptions,
-    ...options,
-    margin: {
-      ...defaultOptions.margin,
-      ...options.margin
-    }
-  };
-  const { chartHeight, minViewCount, yDomain, margin } = settings;
-  const selectedCompanies = options.selectedCompanies ?? new Set();
-  const selectedCategories = options.selectedCategories ?? new Set();
-  const onDotClick = options.onDotClick ?? (() => {});
+export function renderScatterplot(
+  container,
+  ads,
+  { selectedCompanies, selectedCategories, onDotClick }
+) {
   const chartWidth = Math.max(760, Math.floor(container.clientWidth || 960));
   const plotWidth = chartWidth - margin.left - margin.right;
-  const formatViewCount = d3.format(",.0f");
-  const formatAxisTick = d3.format(",");
 
   // Build chart scales
   const yearLevels = Array.from(new Set(ads.map(({ year }) => year))).sort(
@@ -105,12 +98,9 @@ export function renderScatterplot(container, ads, options = {}) {
   const jitterOffsets = new Map(
     scatterData.map((ad) => [
       ad,
-      (random() - 0.5) * yearSpacing * 0.3
+      (random() - 0.5) * yearSpacing * jitterStrength
     ])
   );
-  const majorLogTicks = d3.range(10).map((power) => 10 ** power);
-  const majorLogTickSet = new Set(majorLogTicks);
-  const dotRadius = 4;
 
   // Clear chart container
   container.replaceChildren();
@@ -122,19 +112,7 @@ export function renderScatterplot(container, ads, options = {}) {
     .attr("width", chartWidth)
     .attr("height", chartHeight)
     .attr("viewBox", `0 0 ${chartWidth} ${chartHeight}`)
-    .attr("role", "img")
-    .attr(
-      "aria-label",
-      "Zoomable scatterplot of observed YouTube views for individual advertisements by Super Bowl year"
-    )
-    .attr("aria-describedby", "scatterplot-description")
     .style("touch-action", "none");
-
-  svg
-    .append("desc")
-    .attr("id", "scatterplot-description")
-    .text(chartInstructions);
-
   const clipId = "scatterplot-clip";
   const plotBounds = [
     [margin.left, margin.top],
@@ -251,7 +229,7 @@ export function renderScatterplot(container, ads, options = {}) {
         d3
           .axisBottom(zoomedX)
           .tickValues(visibleYears)
-          .tickFormat(d3.format("d"))
+          .tickFormat(formatYear)
           .tickSizeOuter(0)
       );
 
