@@ -63,7 +63,7 @@ export function renderScatterplot(
   const chartWidth = Math.max(760, Math.floor(container.clientWidth || 960));
   const plotWidth = chartWidth - margin.left - margin.right;
 
-  // Build chart scales
+  // Build chart axis scales
   const yearLevels = Array.from(new Set(ads.map(({ year }) => year))).sort(
     d3.ascending
   );
@@ -77,7 +77,7 @@ export function renderScatterplot(
     .domain(yDomain)
     .range([chartHeight - margin.bottom, margin.top]);
 
-  // Filter scatterplot data
+  // Filter data
   const scatterData = ads.filter(
     ({ viewCount }) => Number.isFinite(viewCount) && viewCount >= minViewCount
   );
@@ -250,7 +250,7 @@ export function renderScatterplot(
       .attr("r", dotRadius);
   }
 
-  // Configure zoom behavior
+  // Zoom behavior
   const zoom = d3
     .zoom()
     .scaleExtent([1, 5])

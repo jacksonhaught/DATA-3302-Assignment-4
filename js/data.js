@@ -11,7 +11,7 @@ function parseBoolean(value) {
   return String(value ?? "").trim().toLowerCase() === "true";
 }
 
-// Clean advertisement data
+// Clean data
 function cleanAds(rawAds) {
   const seen = new Set();
   const ads = [];
@@ -51,7 +51,7 @@ function cleanAds(rawAds) {
   return ads;
 }
 
-// Load CSV data
+// Load CSV 
 export async function loadAds(url) {
   return cleanAds(await d3.csv(url));
 }

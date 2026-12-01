@@ -1,7 +1,7 @@
 import { loadAds } from "./data.js";
 import { renderScatterplot } from "./chart.js";
 
-// Cache page elements
+// Check page element ids and store as js variable
 const chartContainer = document.querySelector("#chart");
 const companyFilter = document.querySelector("#company-filter");
 const companyFilterButton = document.querySelector("#company-filter-button");
@@ -184,7 +184,7 @@ function toggleDropdown(button, menu, otherButton, otherMenu) {
   setDropdownOpen(button, menu, menu.hidden);
 }
 
-// Register dropdown events
+// Dropdown events
 companyFilterButton.addEventListener("click", () => {
   toggleDropdown(
     companyFilterButton,
@@ -214,7 +214,7 @@ document.addEventListener("click", (event) => {
   }
 });
 
-// Close dropdowns on Escape
+// Close dropdowns with esc
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
 
@@ -228,7 +228,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Register video link actions
+// Video link actions
 copyLinkButton.addEventListener("click", copyVideoLink);
 openLinkButton.addEventListener("click", openVideoLink);
 
