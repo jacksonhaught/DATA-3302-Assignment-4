@@ -87,7 +87,7 @@ export function renderScatterplot(
     !hasCompanySelection || selectedCompanies.has(ad.brand);
   const matchesCategory = (ad) =>
     !hasCategorySelection ||
-    Array.from(selectedCategories).some(
+    Array.from(selectedCategories).every(
       (category) => ad.categories?.[category]
     );
   const isHighlighted = (ad) => matchesCompany(ad) && matchesCategory(ad);
@@ -269,8 +269,6 @@ export function renderScatterplot(
     .attr("font-size", 12)
     .text("Observed YouTube views (log scale)");
 }
-
-
 
 
 
