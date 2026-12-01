@@ -31,6 +31,7 @@ function appendWrappedText(
     .attr("y", y)
     .attr("font-size", fontSize)
     .attr("fill", fill);
+
   const words = text.split(/\s+/);
   let line = [];
   let lineCount = 1;
@@ -45,6 +46,7 @@ function appendWrappedText(
       tspan.text(line.join(" "));
       line = [word];
       lineCount += 1;
+
       tspan = textElement
         .append("tspan")
         .attr("x", x)
@@ -60,41 +62,51 @@ export function renderScatterplot(
   ads,
   { selectedCompanies, selectedCategories, onDotClick }
 ) {
-  const chartWidth = Math.max(760, Math.floor(container.clientWidth || 960));
+  const chartWidth = Math.max(
+    760,
+    Math.floor(container.node().clientWidth || 960)
+  );
   const plotWidth = chartWidth - margin.left - margin.right;
 
-  // Build chart axis scales
+  // Build chart scales
   const yearLevels = Array.from(new Set(ads.map(({ year }) => year))).sort(
     d3.ascending
   );
   const [firstYear, lastYear] = d3.extent(yearLevels);
+
   const x = d3
     .scaleLinear()
     .domain([firstYear - 0.5, lastYear + 0.5])
     .range([margin.left, chartWidth - margin.right]);
+
   const y = d3
     .scaleLog()
     .domain(yDomain)
     .range([chartHeight - margin.bottom, margin.top]);
 
-  // Filter data
+  // Filter scatterplot data
   const scatterData = ads.filter(
     ({ viewCount }) => Number.isFinite(viewCount) && viewCount >= minViewCount
   );
+
   const hasCompanySelection = selectedCompanies.size > 0;
   const hasCategorySelection = selectedCategories.size > 0;
+
   const matchesCompany = (ad) =>
     !hasCompanySelection || selectedCompanies.has(ad.brand);
+
   const matchesCategory = (ad) =>
     !hasCategorySelection ||
     Array.from(selectedCategories).every(
       (category) => ad.categories?.[category]
     );
+
   const isHighlighted = (ad) => matchesCompany(ad) && matchesCategory(ad);
 
   // Generate jitter offsets
   const random = d3.randomLcg(42);
   const yearSpacing = Math.abs(x(firstYear + 1) - x(firstYear));
+
   const jitterOffsets = new Map(
     scatterData.map((ad) => [
       ad,
@@ -103,16 +115,16 @@ export function renderScatterplot(
   );
 
   // Clear chart container
-  container.replaceChildren();
+  container.selectAll("*").remove();
 
   // Create SVG layers
-  const svg = d3
-    .select(container)
+  const svg = container
     .append("svg")
     .attr("width", chartWidth)
     .attr("height", chartHeight)
     .attr("viewBox", `0 0 ${chartWidth} ${chartHeight}`)
     .style("touch-action", "none");
+
   const clipId = "scatterplot-clip";
   const plotBounds = [
     [margin.left, margin.top],
@@ -183,14 +195,17 @@ export function renderScatterplot(
   function updateZoom(transform) {
     const zoomedX = transform.rescaleX(x);
     const zoomedY = transform.rescaleY(y);
+
     const [firstVisibleYear, lastVisibleYear] = zoomedX
       .domain()
       .sort(d3.ascending);
+
     const visibleYears = yearLevels.filter(
       (year) =>
         year >= Math.ceil(firstVisibleYear) &&
         year <= Math.floor(lastVisibleYear)
     );
+
     const [minimumViewCount, maximumViewCount] = zoomedY
       .domain()
       .sort(d3.ascending);
@@ -202,6 +217,7 @@ export function renderScatterplot(
         tick >= minimumViewCount / (1 + boundaryTolerance) &&
         tick <= maximumViewCount * (1 + boundaryTolerance)
     );
+
     const yAxisTicks =
       visibleMajorTicks.length >= 2 ? visibleMajorTicks : zoomedY.ticks(5);
 
@@ -216,6 +232,7 @@ export function renderScatterplot(
       );
 
     grid.select(".domain").remove();
+
     grid
       .selectAll(".tick line")
       .attr("stroke", (tick) =>
@@ -269,7 +286,6 @@ export function renderScatterplot(
     .attr("font-size", 12)
     .text("Observed YouTube views (log scale)");
 }
-
 
 
 

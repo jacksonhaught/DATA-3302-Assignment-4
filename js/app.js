@@ -1,22 +1,23 @@
+import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { loadAds } from "./data.js";
 import { renderScatterplot } from "./chart.js";
 
 // Check page element ids and store as js variable
-const chartContainer = document.querySelector("#chart");
-const companyFilter = document.querySelector("#company-filter");
-const companyFilterButton = document.querySelector("#company-filter-button");
-const companyFilterLabel = document.querySelector("#company-filter-label");
-const companyFilterMenu = document.querySelector("#company-filter-menu");
-const companyOptions = document.querySelector("#company-options");
-const categoryFilter = document.querySelector("#category-filter");
-const categoryFilterButton = document.querySelector("#category-filter-button");
-const categoryFilterLabel = document.querySelector("#category-filter-label");
-const categoryFilterMenu = document.querySelector("#category-filter-menu");
-const categoryOptions = document.querySelector("#category-options");
-const videoLinkLabel = document.querySelector("#video-link-label");
-const videoLinkDisplay = document.querySelector("#video-link-display");
-const copyLinkButton = document.querySelector("#copy-link-button");
-const openLinkButton = document.querySelector("#open-link-button");
+const chartContainer = d3.select("#chart");
+const companyFilter = d3.select("#company-filter");
+const companyFilterButton = d3.select("#company-filter-button");
+const companyFilterLabel = d3.select("#company-filter-label");
+const companyFilterMenu = d3.select("#company-filter-menu");
+const companyOptions = d3.select("#company-options");
+const categoryFilter = d3.select("#category-filter");
+const categoryFilterButton = d3.select("#category-filter-button");
+const categoryFilterLabel = d3.select("#category-filter-label");
+const categoryFilterMenu = d3.select("#category-filter-menu");
+const categoryOptions = d3.select("#category-options");
+const videoLinkLabel = d3.select("#video-link-label");
+const videoLinkDisplay = d3.select("#video-link-display");
+const copyLinkButton = d3.select("#copy-link-button");
+const openLinkButton = d3.select("#open-link-button");
 
 // Define category options
 const categoryDefinitions = [
@@ -53,31 +54,31 @@ function displayVideoLink(ad) {
   const videoTitle = String(ad.title ?? "").trim() || ad.brand;
   const hasVideoUrl = videoUrl !== "";
 
-  videoLinkLabel.textContent = `Video link: ${videoTitle}`;
-  videoLinkDisplay.value = videoUrl;
-  copyLinkButton.disabled = !hasVideoUrl;
-  openLinkButton.disabled = !hasVideoUrl;
-  copyLinkButton.textContent = "Copy link";
+  videoLinkLabel.text(`Video link: ${videoTitle}`);
+  videoLinkDisplay.property("value", videoUrl);
+  copyLinkButton.property("disabled", !hasVideoUrl).text("Copy link");
+  openLinkButton.property("disabled", !hasVideoUrl);
 }
 
 // Copy video link
 let copyButtonTimeout;
 
 async function copyVideoLink() {
-  const videoUrl = videoLinkDisplay.value;
+  const videoUrl = videoLinkDisplay.property("value");
   if (!videoUrl) return;
 
   await navigator.clipboard.writeText(videoUrl);
-  copyLinkButton.textContent = "Copied";
+  copyLinkButton.text("Copied");
+
   window.clearTimeout(copyButtonTimeout);
   copyButtonTimeout = window.setTimeout(() => {
-    copyLinkButton.textContent = "Copy link";
+    copyLinkButton.text("Copy link");
   }, 1500);
 }
 
 // Open video link
 function openVideoLink() {
-  const videoUrl = videoLinkDisplay.value;
+  const videoUrl = videoLinkDisplay.property("value");
   if (!videoUrl) return;
 
   window.open(videoUrl, "_blank", "noopener,noreferrer");
@@ -87,35 +88,34 @@ function openVideoLink() {
 function updateFilterLabel(label, selectedValues, singular, plural) {
   const selectedCount = selectedValues.size;
 
-  label.textContent =
+  label.text(
     selectedCount === 0
       ? `Select ${plural}`
-      : `${selectedCount} ${selectedCount === 1 ? singular : plural} selected`;
+      : `${selectedCount} ${selectedCount === 1 ? singular : plural} selected`
+  );
 }
 
-// Build checkbox options
+// Checkbox options
 function buildCheckboxOptions(container, options, selectedValues, onChange) {
-  const checkboxes = document.createDocumentFragment();
-
-  options.forEach(({ value, label }) => {
-    const option = document.createElement("label");
-    option.className = "filter-option";
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.value = value;
-    checkbox.checked = selectedValues.has(value);
-    checkbox.addEventListener("change", () => {
-      onChange(value, checkbox.checked);
+  const filterOptions = container
+    .selectAll(".filter-option")
+    .data(options, ({ value }) => value)
+    .join((enter) => {
+      const option = enter.append("label").attr("class", "filter-option");
+      option.append("input").attr("type", "checkbox");
+      option.append("span");
+      return option;
     });
 
-    const optionLabel = document.createElement("span");
-    optionLabel.textContent = label;
-    option.append(checkbox, optionLabel);
-    checkboxes.append(option);
-  });
+  filterOptions
+    .select("input")
+    .attr("value", ({ value }) => value)
+    .property("checked", ({ value }) => selectedValues.has(value))
+    .on("change", function (_, { value }) {
+      onChange(value, this.checked);
+    });
 
-  container.replaceChildren(checkboxes);
+  filterOptions.select("span").text(({ label }) => label);
 }
 
 // Build filter options
@@ -139,11 +139,11 @@ function buildFilterOptions({
     render();
   });
 
-  button.disabled = false;
+  button.property("disabled", false);
   updateFilterLabel(label, selectedValues, singular, plural);
 }
 
-// Build filter controls
+// Filter controls
 function buildFilterControls() {
   const companies = Array.from(
     new Set(state.ads.map(({ brand }) => brand))
@@ -174,18 +174,18 @@ function buildFilterControls() {
 
 // Set dropdown state
 function setDropdownOpen(button, menu, isOpen) {
-  button.classList.toggle("is-open", isOpen);
-  menu.hidden = !isOpen;
+  button.classed("is-open", isOpen);
+  menu.property("hidden", !isOpen);
 }
 
 // Toggle dropdown state
 function toggleDropdown(button, menu, otherButton, otherMenu) {
   setDropdownOpen(otherButton, otherMenu, false);
-  setDropdownOpen(button, menu, menu.hidden);
+  setDropdownOpen(button, menu, menu.property("hidden"));
 }
 
 // Dropdown events
-companyFilterButton.addEventListener("click", () => {
+companyFilterButton.on("click", () => {
   toggleDropdown(
     companyFilterButton,
     companyFilterMenu,
@@ -194,7 +194,7 @@ companyFilterButton.addEventListener("click", () => {
   );
 });
 
-categoryFilterButton.addEventListener("click", () => {
+categoryFilterButton.on("click", () => {
   toggleDropdown(
     categoryFilterButton,
     categoryFilterMenu,
@@ -203,36 +203,38 @@ categoryFilterButton.addEventListener("click", () => {
   );
 });
 
-// Close dropdowns on external clicks
-document.addEventListener("click", (event) => {
-  if (!companyFilter.contains(event.target)) {
+// Close dropdowns on click
+d3.select(document).on("click", (event) => {
+  if (!companyFilter.node().contains(event.target)) {
     setDropdownOpen(companyFilterButton, companyFilterMenu, false);
   }
 
-  if (!categoryFilter.contains(event.target)) {
+  if (!categoryFilter.node().contains(event.target)) {
     setDropdownOpen(categoryFilterButton, categoryFilterMenu, false);
   }
 });
 
-// Close dropdowns with esc
-document.addEventListener("keydown", (event) => {
+// Close dropdowns on esc
+d3.select(document).on("keydown", (event) => {
   if (event.key !== "Escape") return;
 
-  const companyMenuOpen = !companyFilterMenu.hidden;
-  const categoryMenuOpen = !categoryFilterMenu.hidden;
+  const companyMenuOpen = !companyFilterMenu.property("hidden");
+  const categoryMenuOpen = !categoryFilterMenu.property("hidden");
 
   if (companyMenuOpen || categoryMenuOpen) {
     setDropdownOpen(companyFilterButton, companyFilterMenu, false);
     setDropdownOpen(categoryFilterButton, categoryFilterMenu, false);
-    (companyMenuOpen ? companyFilterButton : categoryFilterButton).focus();
+    (companyMenuOpen ? companyFilterButton : categoryFilterButton)
+      .node()
+      .focus();
   }
 });
 
-// Video link actions
-copyLinkButton.addEventListener("click", copyVideoLink);
-openLinkButton.addEventListener("click", openVideoLink);
+// Link actions
+copyLinkButton.on("click", copyVideoLink);
+openLinkButton.on("click", openVideoLink);
 
-// Initialize page
+
 async function initialize() {
   const dataUrl = new URL("../youtube.csv", import.meta.url);
   state.ads = await loadAds(dataUrl);
@@ -243,13 +245,12 @@ async function initialize() {
 // Handle window resize
 let resizeFrame;
 
-window.addEventListener("resize", () => {
+d3.select(window).on("resize", () => {
   window.cancelAnimationFrame(resizeFrame);
   resizeFrame = window.requestAnimationFrame(render);
 });
 
 initialize();
-
 
 
 
