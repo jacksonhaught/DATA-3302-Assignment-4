@@ -14,11 +14,10 @@ const jitterStrength = 0.3;
 const dotRadius = 4;
 const majorLogTicks = d3.range(10).map((power) => 10 ** power);
 const majorLogTickSet = new Set(majorLogTicks);
-const formatViewCount = d3.format(",.0f");
 const formatAxisTick = d3.format(",");
 const formatYear = d3.format("d");
 const chartInstructions =
-  "Scroll or pinch to zoom. Drag to pan. Click to display video link.";
+  "Scroll or pinch to zoom. Drag to pan. Click a dot to display its details.";
 
 // Wrap SVG text
 function appendWrappedText(
@@ -60,7 +59,7 @@ function appendWrappedText(
 export function renderScatterplot(
   container,
   ads,
-  { selectedCompanies, selectedCategories, onDotClick }
+  { selectedCompanies, selectedCategories, selectedAdId, onDotClick }
 ) {
   const chartWidth = Math.max(
     760,
@@ -102,6 +101,7 @@ export function renderScatterplot(
     );
 
   const isHighlighted = (ad) => matchesCompany(ad) && matchesCategory(ad);
+  const isSelected = (ad) => ad.id === selectedAdId;
 
   // Generate jitter offsets
   const random = d3.randomLcg(42);
@@ -175,21 +175,34 @@ export function renderScatterplot(
     .selectAll("circle")
     .data(scatterData, (ad) => ad.id)
     .join("circle")
-    .attr("fill", "#1D4ED8")
-    .attr("opacity", (ad) => (isHighlighted(ad) ? 1 : 0.2))
+    .attr("fill", (ad) => (isSelected(ad) ? "#F59E0B" : "#1D4ED8"))
+    .attr("stroke", (ad) => (isSelected(ad) ? "#92400E" : "none"))
+    .attr("stroke-width", (ad) => (isSelected(ad) ? 1.5 : 0))
+    .attr("opacity", (ad) =>
+      isSelected(ad) || isHighlighted(ad) ? 1 : 0.2
+    )
     .attr("cursor", "pointer")
-    .sort((a, b) => Number(isHighlighted(a)) - Number(isHighlighted(b)));
-
-  dots
-    .append("title")
-    .text(
-      (ad) =>
-        `${ad.title || ad.brand}\n${ad.brand}\n${ad.year}\n${formatViewCount(
-          ad.viewCount
-        )} observed YouTube views`
+    .sort(
+      (a, b) =>
+        Number(isSelected(a) || isHighlighted(a)) -
+        Number(isSelected(b) || isHighlighted(b))
     );
 
-  dots.on("click", (_, ad) => onDotClick(ad));
+  dots.on("click", (_, ad) => {
+    dots
+      .attr("fill", (candidate) =>
+        candidate.id === ad.id ? "#F59E0B" : "#1D4ED8"
+      )
+      .attr("stroke", (candidate) =>
+        candidate.id === ad.id ? "#92400E" : "none"
+      )
+      .attr("stroke-width", (candidate) => (candidate.id === ad.id ? 1.5 : 0))
+      .attr("opacity", (candidate) =>
+        candidate.id === ad.id || isHighlighted(candidate) ? 1 : 0.2
+      );
+
+    onDotClick(ad);
+  });
 
   // Update zoomed chart
   function updateZoom(transform) {
@@ -267,7 +280,7 @@ export function renderScatterplot(
       .attr("r", dotRadius);
   }
 
-  // Zoom behavior
+  // Configure zoom behavior
   const zoom = d3
     .zoom()
     .scaleExtent([1, 5])
@@ -286,8 +299,6 @@ export function renderScatterplot(
     .attr("font-size", 12)
     .text("Observed YouTube views (log scale)");
 }
-
-
 
 
 

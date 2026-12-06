@@ -2,7 +2,7 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm";
 import { loadAds } from "./data.js";
 import { renderScatterplot } from "./chart.js";
 
-// Check page element ids and store as js variable
+// Cache page elements
 const chartContainer = d3.select("#chart");
 const companyFilter = d3.select("#company-filter");
 const companyFilterButton = d3.select("#company-filter-button");
@@ -14,6 +14,16 @@ const categoryFilterButton = d3.select("#category-filter-button");
 const categoryFilterLabel = d3.select("#category-filter-label");
 const categoryFilterMenu = d3.select("#category-filter-menu");
 const categoryOptions = d3.select("#category-options");
+const selectedAdPanel = d3.select("#selected-ad-panel");
+const selectedAdTitle = d3.select("#selected-ad-title");
+const selectedAdCompany = d3.select("#selected-ad-company");
+const selectedAdYear = d3.select("#selected-ad-year");
+const selectedAdViews = d3.select("#selected-ad-views");
+const selectedAdCategoryList = d3.select("#selected-ad-category-list");
+const filterSelectedCompanyButton = d3.select("#filter-selected-company");
+const filterSelectedCategoriesButton = d3.select(
+  "#filter-selected-categories"
+);
 const videoLinkLabel = d3.select("#video-link-label");
 const videoLinkDisplay = d3.select("#video-link-display");
 const copyLinkButton = d3.select("#copy-link-button");
@@ -34,8 +44,12 @@ const categoryDefinitions = [
 const state = {
   ads: [],
   selectedCompanies: new Set(),
-  selectedCategories: new Set()
+  selectedCategories: new Set(),
+  selectedAd: null
 };
+
+// Format view counts
+const formatViewCount = d3.format(",.0f");
 
 // Render chart
 function render() {
@@ -44,15 +58,58 @@ function render() {
   renderScatterplot(chartContainer, state.ads, {
     selectedCompanies: state.selectedCompanies,
     selectedCategories: state.selectedCategories,
-    onDotClick: displayVideoLink
+    selectedAdId: state.selectedAd?.id,
+    onDotClick: selectAd
   });
 }
 
-// Display video link
-function displayVideoLink(ad) {
+// Get ad categories
+function getAdCategories(ad) {
+  return categoryDefinitions.filter(({ value }) => ad.categories?.[value]);
+}
+
+// Display selected ad
+function selectAd(ad) {
+  state.selectedAd = ad;
+  displaySelectedAd(ad);
+}
+
+// Update selected ad panel
+function displaySelectedAd(ad) {
+  const categories = getAdCategories(ad);
   const videoUrl = String(ad.youtubeUrl ?? "").trim();
   const videoTitle = String(ad.title ?? "").trim() || ad.brand;
   const hasVideoUrl = videoUrl !== "";
+  const categoryTags = categories.length
+    ? categories
+    : [{ value: "none", label: "No listed categories", isEmpty: true }];
+
+  selectedAdPanel.property("hidden", false);
+  selectedAdTitle.text(videoTitle);
+  selectedAdCompany.text(ad.brand);
+  selectedAdYear.text(ad.year);
+  selectedAdViews.text(`${formatViewCount(ad.viewCount)} views`);
+
+  selectedAdCategoryList
+    .selectAll("span")
+    .data(categoryTags, ({ value }) => value)
+    .join("span")
+    .attr("class", ({ isEmpty }) =>
+      isEmpty ? "category-empty" : "category-tag"
+    )
+    .text(({ label }) => label);
+
+  filterSelectedCompanyButton
+    .text(`Filter by ${ad.brand}`)
+    .property("disabled", false);
+
+  filterSelectedCategoriesButton
+    .text(
+      categories.length
+        ? `Filter by ${categories.map(({ label }) => label).join(", ")}`
+        : "No categories to filter by"
+    )
+    .property("disabled", categories.length === 0);
 
   videoLinkLabel.text(`Video link: ${videoTitle}`);
   videoLinkDisplay.property("value", videoUrl);
@@ -143,7 +200,7 @@ function buildFilterOptions({
   updateFilterLabel(label, selectedValues, singular, plural);
 }
 
-// Filter controls
+// Build filter controls
 function buildFilterControls() {
   const companies = Array.from(
     new Set(state.ads.map(({ brand }) => brand))
@@ -172,10 +229,72 @@ function buildFilterControls() {
   });
 }
 
+// Sync filter controls
+function syncFilterControls() {
+  companyOptions
+    .selectAll("input")
+    .property("checked", ({ value }) => state.selectedCompanies.has(value));
+
+  categoryOptions
+    .selectAll("input")
+    .property("checked", ({ value }) => state.selectedCategories.has(value));
+
+  updateFilterLabel(
+    companyFilterLabel,
+    state.selectedCompanies,
+    "company",
+    "companies"
+  );
+
+  updateFilterLabel(
+    categoryFilterLabel,
+    state.selectedCategories,
+    "category",
+    "categories"
+  );
+}
+
+// Clear filters
+function clearFilters() {
+  state.selectedCompanies.clear();
+  state.selectedCategories.clear();
+}
+
+// Filter by selected company
+function filterBySelectedCompany() {
+  if (!state.selectedAd) return;
+
+  clearFilters();
+  state.selectedCompanies.add(state.selectedAd.brand);
+  syncFilterControls();
+  closeDropdowns();
+  render();
+}
+
+// Filter by selected categories
+function filterBySelectedCategories() {
+  if (!state.selectedAd) return;
+
+  const categories = getAdCategories(state.selectedAd);
+  if (!categories.length) return;
+
+  clearFilters();
+  categories.forEach(({ value }) => state.selectedCategories.add(value));
+  syncFilterControls();
+  closeDropdowns();
+  render();
+}
+
 // Set dropdown state
 function setDropdownOpen(button, menu, isOpen) {
   button.classed("is-open", isOpen);
   menu.property("hidden", !isOpen);
+}
+
+// Close dropdowns
+function closeDropdowns() {
+  setDropdownOpen(companyFilterButton, companyFilterMenu, false);
+  setDropdownOpen(categoryFilterButton, categoryFilterMenu, false);
 }
 
 // Toggle dropdown state
@@ -222,19 +341,20 @@ d3.select(document).on("keydown", (event) => {
   const categoryMenuOpen = !categoryFilterMenu.property("hidden");
 
   if (companyMenuOpen || categoryMenuOpen) {
-    setDropdownOpen(companyFilterButton, companyFilterMenu, false);
-    setDropdownOpen(categoryFilterButton, categoryFilterMenu, false);
+    closeDropdowns();
     (companyMenuOpen ? companyFilterButton : categoryFilterButton)
       .node()
       .focus();
   }
 });
 
-// Link actions
+// Selected ad actions
+filterSelectedCompanyButton.on("click", filterBySelectedCompany);
+filterSelectedCategoriesButton.on("click", filterBySelectedCategories);
 copyLinkButton.on("click", copyVideoLink);
 openLinkButton.on("click", openVideoLink);
 
-
+// Initialize page
 async function initialize() {
   const dataUrl = new URL("../youtube.csv", import.meta.url);
   state.ads = await loadAds(dataUrl);
@@ -251,7 +371,6 @@ d3.select(window).on("resize", () => {
 });
 
 initialize();
-
 
 
 

@@ -74,6 +74,53 @@
             <div id="category-options" class="filter-options"></div>
           </div>
         </div>
+      </section>
+
+      <!-- Selected ad -->
+      <section id="selected-ad-panel" class="selected-ad-panel" hidden>
+        <div class="selected-ad-header">
+          <p class="control-label">Selected advertisement</p>
+          <h2 id="selected-ad-title" class="selected-ad-title"></h2>
+        </div>
+
+        <dl class="selected-ad-details">
+          <div>
+            <dt>Company</dt>
+            <dd id="selected-ad-company"></dd>
+          </div>
+          <div>
+            <dt>Super Bowl year</dt>
+            <dd id="selected-ad-year"></dd>
+          </div>
+          <div>
+            <dt>Observed YouTube views</dt>
+            <dd id="selected-ad-views"></dd>
+          </div>
+        </dl>
+
+        <div class="selected-ad-categories">
+          <p class="control-label">Advertisement categories</p>
+          <div id="selected-ad-category-list" class="category-tags"></div>
+        </div>
+
+        <div class="selected-filter-actions">
+          <button
+            id="filter-selected-company"
+            class="selected-filter-button"
+            type="button"
+            disabled
+          >
+            Filter by selected company
+          </button>
+          <button
+            id="filter-selected-categories"
+            class="selected-filter-button"
+            type="button"
+            disabled
+          >
+            Filter by selected categories
+          </button>
+        </div>
 
         <div class="video-link-control">
           <label
@@ -88,7 +135,6 @@
               id="video-link-display"
               class="video-link-display"
               type="text"
-              placeholder="Click a dot to display its video link"
               readonly
             />
             <button
@@ -113,8 +159,6 @@
     </main>
   </body>
 </html>
-
-
 
 
 
