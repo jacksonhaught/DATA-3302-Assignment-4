@@ -361,7 +361,11 @@ let resizeFrame;
 
 d3.select(window).on("resize", () => {
   window.cancelAnimationFrame(resizeFrame);
-  resizeFrame = window.requestAnimation code?
+  resizeFrame = window.requestAnimationFrame(render);
+});
+
+initialize();
+
 
 
 

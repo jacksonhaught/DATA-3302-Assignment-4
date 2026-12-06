@@ -14,7 +14,6 @@ const jitterStrength = 0.3;
 const dotRadius = 4;
 const majorLogTicks = d3.range(10).map((power) => 10 ** power);
 const majorLogTickSet = new Set(majorLogTicks);
-const formatViewCount = d3.format(",.0f");
 const formatAxisTick = d3.format(",");
 const formatYear = d3.format("d");
 const chartInstructions =
@@ -298,6 +297,4 @@ export function renderScatterplot(
     .attr("font-size", 12)
     .text("Observed YouTube views (log scale)");
 }
-
-
 
