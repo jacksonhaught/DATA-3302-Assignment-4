@@ -14,6 +14,7 @@ const jitterStrength = 0.3;
 const dotRadius = 4;
 const majorLogTicks = d3.range(10).map((power) => 10 ** power);
 const majorLogTickSet = new Set(majorLogTicks);
+const formatViewCount = d3.format(",.0f");
 const formatAxisTick = d3.format(",");
 const formatYear = d3.format("d");
 const chartInstructions =
@@ -175,9 +176,9 @@ export function renderScatterplot(
     .selectAll("circle")
     .data(scatterData, (ad) => ad.id)
     .join("circle")
-    .attr("fill", (ad) => (isSelected(ad) ? "#F59E0B" : "#1D4ED8"))
-    .attr("stroke", (ad) => (isSelected(ad) ? "#92400E" : "none"))
-    .attr("stroke-width", (ad) => (isSelected(ad) ? 1.5 : 0))
+    .attr("fill", (ad) => (isSelected(ad) ? "#DC2626" : "#1D4ED8"))
+    .attr("stroke", "none")
+    .attr("stroke-width", 0)
     .attr("opacity", (ad) =>
       isSelected(ad) || isHighlighted(ad) ? 1 : 0.2
     )
@@ -191,12 +192,10 @@ export function renderScatterplot(
   dots.on("click", (_, ad) => {
     dots
       .attr("fill", (candidate) =>
-        candidate.id === ad.id ? "#F59E0B" : "#1D4ED8"
+        candidate.id === ad.id ? "#DC2626" : "#1D4ED8"
       )
-      .attr("stroke", (candidate) =>
-        candidate.id === ad.id ? "#92400E" : "none"
-      )
-      .attr("stroke-width", (candidate) => (candidate.id === ad.id ? 1.5 : 0))
+      .attr("stroke", "none")
+      .attr("stroke-width", 0)
       .attr("opacity", (candidate) =>
         candidate.id === ad.id || isHighlighted(candidate) ? 1 : 0.2
       );
@@ -299,7 +298,6 @@ export function renderScatterplot(
     .attr("font-size", 12)
     .text("Observed YouTube views (log scale)");
 }
-
 
 
 

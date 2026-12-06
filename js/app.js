@@ -254,17 +254,11 @@ function syncFilterControls() {
   );
 }
 
-// Clear filters
-function clearFilters() {
-  state.selectedCompanies.clear();
-  state.selectedCategories.clear();
-}
-
 // Filter by selected company
 function filterBySelectedCompany() {
   if (!state.selectedAd) return;
 
-  clearFilters();
+  state.selectedCompanies.clear();
   state.selectedCompanies.add(state.selectedAd.brand);
   syncFilterControls();
   closeDropdowns();
@@ -278,7 +272,7 @@ function filterBySelectedCategories() {
   const categories = getAdCategories(state.selectedAd);
   if (!categories.length) return;
 
-  clearFilters();
+  state.selectedCategories.clear();
   categories.forEach(({ value }) => state.selectedCategories.add(value));
   syncFilterControls();
   closeDropdowns();
@@ -367,10 +361,7 @@ let resizeFrame;
 
 d3.select(window).on("resize", () => {
   window.cancelAnimationFrame(resizeFrame);
-  resizeFrame = window.requestAnimationFrame(render);
-});
-
-initialize();
+  resizeFrame = window.requestAnimation code?
 
 
 
